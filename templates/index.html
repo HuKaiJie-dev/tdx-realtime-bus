@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>台北公車即時地圖</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+<div id="map" style="width: 100%; height: 600px;"></div>
+<script>
+var map = L.map('map').setView([25.0330, 121.5654], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+var busMarkers = {};
+
+function updateBuses() {
+    fetch('/buses')
+        .then(res => res.json())
+        .then(data => {
+            data.forEach(bus => {
+                var id = bus.PlateNumb;
+                var lat = bus.PositionLat;
+                var lon = bus.PositionLon;
+                var route = bus.RouteName;
+
+                if (lat && lon) {
+                    if (busMarkers[id]) {
+                        busMarkers[id].setLatLng([lat, lon]);
+                    } else {
+                        busMarkers[id] = L.marker([lat, lon]).addTo(map)
+                            .bindPopup("Bus: " + id + "<br>Route: " + route);
+                    }
+                }
+            });
+        });
+}
+
+// 每 10 秒更新一次
+updateBuses();
+setInterval(updateBuses, 10000);
+</script>
+</body>
+</html>
